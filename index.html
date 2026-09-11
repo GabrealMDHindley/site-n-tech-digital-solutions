@@ -452,13 +452,6 @@ footer{border-top:1px solid var(--glass-border);background:linear-gradient(180de
 .card:hover::before,.stat:hover::before,.svc-row:hover::before,.step3d-node:hover::before,.ind-row:hover::before,.rail-node:hover::before{opacity:1}
 .hero-badge::before{background-size:8px 8px;opacity:.7}
 
-/* ---------- hero: framed viewport accent (replaces nothing structural —
-   an overlay frame so the existing canvas/hero JS is untouched) ---------- */
-#hero::after{
-  content:'';position:absolute;z-index:1;pointer-events:none;
-  top:clamp(90px,14vh,150px);right:clamp(18px,4vw,56px);bottom:clamp(60px,10vh,110px);left:56%;
-  border:1px solid var(--glass-border-hover);
-}
 #hero .scroll-hint::before{content:'[ ';color:var(--ice-dim)}
 #hero .scroll-hint::after{content:' ]';color:var(--ice-dim)}
 @media(max-width:980px){#hero::after{display:none}}
