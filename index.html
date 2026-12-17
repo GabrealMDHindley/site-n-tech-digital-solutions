@@ -516,7 +516,7 @@ footer{border-top:1px solid var(--glass-border);background:linear-gradient(180de
     <a href="#/services" data-nav="services">Services</a>
     <a href="#/about" data-nav="about">About Us</a>
     <a href="#/contact" data-nav="contact">Contact</a>
-    <a href="#/contact" class="nav-cta">Book a Call</a>
+    <a href="#/book" class="nav-cta">Book a Call</a>
   </div>
   <button id="burger" aria-label="Menu"><i></i></button>
 </nav>
@@ -1267,7 +1267,7 @@ function testiCard(t, cls, reveal){
 function ctaBand(h,p){
   return `<section><div class="wrap"><div class="cta-band rv">
     <h2>${h}</h2><p>${p}</p>
-    <a class="btn btn-solid" href="#/contact">Book a Call →</a>
+    <a class="btn btn-solid" href="#/book">Book a Call →</a>
   </div></div></section>`;
 }
 
@@ -1284,7 +1284,7 @@ function pageHome(){
       <p class="hero-sub">Marketing, branding, and lead generation — engineered with AI to grow your business faster and cheaper than ever before, across 29 industries.</p>
       <div class="hero-ctas">
         <a class="btn btn-solid" href="#/services">Explore Services</a>
-        <a class="btn btn-ghost" href="#/contact">Book a Call</a>
+        <a class="btn btn-ghost" href="#/book">Book a Call</a>
       </div>
       <div class="hero-strip rv in">
         <div><b>500+</b><span>Clients Served</span></div>
@@ -1464,25 +1464,10 @@ function pageAbout(){
    yet, the API returns 503 and this falls back to a friendly message
    instead of a broken calendar. */
 function calendarBlock(){
-  return `<div class="cal-live" id="calLive">
-    <div class="cal-live-head">
-      <button type="button" class="cal-nav" id="calPrev" aria-label="Previous week">‹</button>
-      <div class="cal-month" id="calMonthLabel">—</div>
-      <button type="button" class="cal-nav" id="calNext" aria-label="Next week">›</button>
-    </div>
-    <div class="cal-days" id="calDays"><p class="cal-hint">Loading availability…</p></div>
-    <div class="cal-slots" id="calSlots"></div>
-    <div class="cal-book-form" id="calBookForm" hidden>
-      <div class="grid g2" style="gap:16px">
-        <div><label>First Name</label><input type="text" id="calFirst" placeholder="First name"></div>
-        <div><label>Last Name</label><input type="text" id="calLast" placeholder="Last name"></div>
-      </div>
-      <div><label>Email</label><input type="email" id="calEmail" placeholder="you@company.com"></div>
-      <div><label>Phone</label><input type="tel" id="calPhone" placeholder="(000) 000-0000"></div>
-      <button class="btn btn-solid" type="button" id="calConfirmBtn" onclick="confirmBooking()">Confirm Booking →</button>
-    </div>
-    <div class="cal-status" id="calStatus" hidden></div>
-  </div>`;
+  /* N-Tech Strategy Call — GoHighLevel booking calendar (id yL6VjgWXECaLRviGGw8t).
+     Embedded directly, so booking works without any server-side keys. */
+  return `<iframe src="https://api.leadconnectorhq.com/widget/booking/yL6VjgWXECaLRviGGw8t" title="Book an N-Tech Strategy Call" id="ntechBookingFrame" scrolling="no" style="width:100%;min-height:760px;border:none;overflow:hidden;background:transparent"></iframe>
+  <p class="cal-hint" style="text-align:center;padding:12px 0 4px">Calendar not loading? <a href="https://api.leadconnectorhq.com/widget/booking/yL6VjgWXECaLRviGGw8t" target="_blank" rel="noopener" style="color:var(--ice)">Open the booking page</a>.</p>`;
 }
 function pageContact(){
   return `
@@ -1665,7 +1650,7 @@ function route(){
   else if(parts[0]==='services'){ html = pageServices(); nav='services'; }
   else if(parts[0]==='industry'){ html = pageIndustry(parts[1]); nav='services'; }
   else if(parts[0]==='about'){ html = pageAbout(); nav='about'; }
-  else if(parts[0]==='contact'){ html = pageContact(); nav='contact'; }
+  else if(parts[0]==='contact' || parts[0]==='book'){ html = pageContact(); nav='contact'; }
   else if(parts[0]==='booking-confirmed'){ html = pageBookingConfirmed(isPreview); nav='contact'; }
   else if(parts[0]==='privacy'){ html = pagePrivacy(); }
   else if(parts[0]==='terms'){ html = pageTerms(); }
@@ -1675,6 +1660,7 @@ function route(){
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('active',a.dataset.nav===nav));
   document.getElementById('mobileMenu').classList.remove('open');
   afterRender(parts[0]);
+  if(parts[0]==='book'){ const b=document.getElementById('bookingSection'); if(b) setTimeout(()=>b.scrollIntoView({block:'start'}),60); }
 }
 window.addEventListener('hashchange', route);
 /* GoHighLevel's calendar iframe posts this exact message when a visitor
@@ -1882,6 +1868,10 @@ async function confirmBooking(){
     btn.disabled = false; btn.textContent = 'Confirm Booking →';
   }
 }
+function loadBookingEmbed(){
+  if(document.getElementById('ghlFormEmbed')) return;
+  const sc=document.createElement('script'); sc.id='ghlFormEmbed'; sc.src='https://link.msgsndr.com/js/form_embed.js'; sc.async=true; document.body.appendChild(sc);
+}
 function initCalendar(){
   if(!document.getElementById('calDays')) return;
   const thisWeek = calStartOfWeek(new Date());
@@ -1953,7 +1943,7 @@ function afterRender(page){
   document.querySelectorAll('.rv,.rv-l,.rv-r,.stat').forEach(el=>io.observe(el));
   bindTilt(); bindDepth();
   if(page===''||page===undefined||page==='home'){ buildMarquee(); buildTestiCarousel(); initHero(); bindHeroParallax(); }
-  if(page==='contact'){ initCalendar(); }
+  if(page==='contact'||page==='book'){ initCalendar(); loadBookingEmbed(); }
 }
 
 /* nav chrome */
